@@ -7,26 +7,27 @@ jobs:
   build-ios:
     runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.9
           channel: 'stable'
+          cache: true
 
       - name: Flutter pub get
         run: flutter pub get
 
-      - name: Build unsigned
-        run: flutter build ios --release --no-codesign
-
-      - name: Package unsigned IPA
+      - name: Build iOS (Unsigned)
         run: |
+          flutter build ios --release --no-codesign
           mkdir -p Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
-          zip -qry GSYGithub-unsigned.ipa Payload
+          zip -qry App-Unsigned.ipa Payload
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
         with:
-          name: ios-unsigned-ipa
-          path: GSYGithub-unsigned.ipa
+          name: Unsigned-IPA
+          path: App-Unsigned.ipa
